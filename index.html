@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>리뷰 도우미</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#2b2416">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:#2b2416;color:#fff6d6;font:16px/1.6 system-ui,"Noto Sans KR",sans-serif;display:grid;place-items:center;padding:24px}
+main{max-width:420px;width:100%;text-align:center}
+img{width:120px;height:120px;border-radius:28px}
+h1{font-size:30px;margin:16px 0 4px;color:#ffd75e}
+p{margin:0 0 20px;color:#d9cfae}
+a,button{display:block;width:100%;min-height:54px;border-radius:14px;border:0;font:700 17px inherit;font-family:inherit;cursor:pointer;text-decoration:none;display:grid;place-items:center;margin-bottom:10px}
+.go{background:#ffd75e;color:#2b2416}
+#install{background:transparent;color:#ffd75e;border:2px solid #ffd75e}
+ol{text-align:left;color:#d9cfae;font-size:15px;padding-left:20px}
+.app #guide{display:none}
+</style>
+</head>
+<body>
+<main>
+<img src="icons/icon-512.png" alt="">
+<h1>리뷰 도우미</h1>
+<p id="msg">리뷰 도우미를 여는 중이에요…</p>
+<a class="go" id="go" href="https://claude.ai/artifact/BpcwSeepWVVoX1AXg2s5fr">리뷰 도우미 열기</a>
+<button id="install" type="button" hidden>앱으로 설치하기</button>
+<div id="guide">
+<ol>
+<li>크롬 오른쪽 위 ⋮ 메뉴에서 <b>앱 설치</b> 또는 <b>홈 화면에 추가 → 설치</b>를 눌러요.</li>
+<li>설치하면 앱스 화면과 홈 화면에 리뷰 도우미 아이콘이 생겨요.</li>
+<li>아이콘을 누르면 바로 리뷰 도우미가 열려요. 크롬에 claude.ai 로그인이 되어 있어야 해요.</li>
+</ol>
+</div>
+</main>
+<script>
+{
+  const TARGET = 'https://claude.ai/artifact/BpcwSeepWVVoX1AXg2s5fr';
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (standalone) {
+    document.body.classList.add('app');
+    location.replace(TARGET);
+  } else {
+    document.getElementById('msg').textContent = '이 페이지를 앱으로 설치하면 아이콘 하나로 바로 열 수 있어요.';
+    let deferred = null;
+    const btn = document.getElementById('install');
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; btn.hidden = false; });
+    btn.addEventListener('click', async () => {
+      if (!deferred) return;
+      deferred.prompt();
+      await deferred.userChoice.catch(() => {});
+      deferred = null; btn.hidden = true;
+    });
+    addEventListener('appinstalled', () => { document.getElementById('msg').textContent = '설치됐어요. 앱스 화면에서 리뷰 도우미를 찾아보세요.'; });
+  }
+}
+</script>
+</body>
+</html>
